@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seyitin Kahve Hanesi</title>
+<meta name="claude:search" content="Seyitin Kahve Hanesi: 3D sanal bir Türk kahvehanesi. Menüden sınırsız parayla çay, kahve alır, 10 masadan birine oturur, aynı telefonda 4 kişilik okey oynar ya da kahvehane televizyonunda Sıfır Bir izlersin. Sıcak, ahşap, loş bir oyun.">
+<style>
+:root{--bg:#1a0f08;--panel:#2b1a10;--ink:#f6e7cf;--gold:#e8b04a;--red:#b8332a;box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;overflow:hidden}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;gap:8px;align-items:center;padding:10px;flex-wrap:wrap;background:linear-gradient(#1a0f08ee,#1a0f0800)}
+#hud h1{font-size:18px;margin:0;flex:1;color:var(--gold);letter-spacing:1px;min-width:150px}
+button{font:inherit;background:var(--gold);color:#2b1a10;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:bold}
+button.alt{background:#4a2f1d;color:var(--ink)}button:disabled{opacity:.4}
+.pill{background:#4a2f1d;border-radius:20px;padding:7px 12px;font-size:14px}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000a;padding:12px;z-index:5}
+.ov.on{display:flex}.box{background:var(--panel);border:2px solid var(--gold);border-radius:14px;padding:16px;max-width:560px;width:100%;max-height:92%;overflow:auto}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #4a2f1d;gap:8px}
+#bar{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:none;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 10px}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:20px;display:none;z-index:9;text-align:center}
+#hand{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:10px 0}
+.t{width:38px;height:54px;background:#f4ead2;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:bold 20px Georgia;box-shadow:0 3px 0 #a99870;cursor:pointer;color:#000}
+.t.sel{transform:translateY(-10px);outline:3px solid var(--gold)}.t small{font-size:10px}
+.tv{background:#111;border:10px solid #3a2515;border-radius:12px;aspect-ratio:16/9;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tv iframe{width:100%;height:100%;border:0}
+input{width:100%;padding:9px;border-radius:8px;border:1px solid var(--gold);background:#1a0f08;color:var(--ink);font:inherit}
+a.chip{display:inline-block;background:#4a2f1d;color:var(--ink);padding:7px 10px;border-radius:16px;margin:3px;text-decoration:none;font-size:13px}
+.box{background:linear-gradient(160deg,#3a2415,#22130a);box-shadow:0 20px 60px #000a,inset 0 0 0 1px #e8b04a44;border-radius:18px}
+#hud{backdrop-filter:blur(3px)}#hud h1{font-variant:small-caps;text-shadow:0 2px 10px #e8b04a66}
+button{box-shadow:0 3px 0 #9a6c1e;transition:transform .1s}button:active{transform:translateY(2px)}button.alt{box-shadow:0 3px 0 #1d110a}
+.pill{border:1px solid #e8b04a55}.t{background:linear-gradient(#fbf3dc,#eadfbd)}
+#tvs:fullscreen{width:100vw;height:100vh;border:0;border-radius:0;aspect-ratio:auto}#tvs.fs{position:fixed;inset:0;z-index:99;border-radius:0;border:0;aspect-ratio:auto}
+#tvs iframe{pointer-events:auto}
+</style></head><body>
+<div id="hud"><h1>☕ SEYİTİN KAHVE HANESİ</h1><span class="pill">💰 ∞ ₺</span><button id="bMenu">Menü</button><button class="alt" id="bBag">Çanta</button></div>
+<div id="toast"></div>
+<div id="bar"></div>
+<div class="ov on" id="intro"><div class="box" style="text-align:center"><h2 style="color:var(--gold);margin-top:0">Seyitin Kahve Hanesi</h2><p>Hoş geldin evladım. Paran sonsuz, çayın demli.<br>Önce boş bir masaya otur, sonra menüden istediğini al, ye iç; okey oyna ya da televizyonda Sıfır Bir aç.</p><button id="go">İçeri Gir</button></div></div>
+<div class="ov" id="menu"><div class="box"><h3 style="margin-top:0;color:var(--gold)">Menü (para dert değil)</h3><div id="mlist"></div><p><button class="alt" data-close>Kapat</button></p></div></div>
+<div class="ov" id="bag"><div class="box"><h3 style="margin-top:0;color:var(--gold)">Çanta</h3><div id="blist"></div><p><button class="alt" data-close>Kapat</button></p></div></div>
+<div class="ov" id="tvov"><div class="box" style="max-width:760px"><h3 style="margin-top:0;color:var(--gold)">📺 Kahvehane Televizyonu</h3>
+<div class="tv" id="tvs"><span style="opacity:.6">Kanal seç ya da YouTube linki yapıştır</span></div>
+<p style="margin:10px 0 4px">YouTube linki (video veya oynatma listesi):</p><input id="yurl" placeholder="https://www.youtube.com/watch?v=...">
+<p><button id="play">Televizyonda Oynat</button> <button id="fs">⛶ Tam Ekran</button> <button id="pre" class="alt">▶ Sıfır Bir Listesi</button> <button class="alt" data-close>Kapat</button></p><p><a class="chip" target="_blank" rel="noopener" href="https://www.youtube.com/show/VLPLPy10AOW5YyM?sbp=KgtTMGMwb0hxMnhDUUAB">YouTube'da aç (Sıfır Bir)</a></p>
+<p style="font-size:13px;opacity:.85;margin:4px 0">Sıfır Bir bölümlerini ara, linki yukarı yapıştır:</p><div id="chips"></div>
+<p style="font-size:12px;opacity:.7">Not: Dizinin çoğu bölümü resmi olarak BluTV/TV+ üzerinde, bazıları YouTube kanalında. Yerleşik video kısıtlıysa “YouTube'da aç” linkini kullan.</p></div></div>
+<div class="ov" id="okey"><div class="box" style="max-width:640px;text-align:center"><div id="okTop"></div><div id="okBody"></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),R=(a,b)=>a+Math.random()*(b-a);
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2200)}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.ov').classList.remove('on'));
+
+/* ---------- 3D ---------- */
+const W=innerWidth,H=innerHeight;
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(W,H);document.body.prepend(renderer.domElement);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;renderer.outputEncoding=THREE.sRGBEncoding;
+function ctex(w,h,fn,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);return t}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x1a0f08);scene.fog=new THREE.Fog(0x1a0f08,22,45);
+const cam=new THREE.PerspectiveCamera(50,W/H,.1,100);
+let camPos=new THREE.Vector3(0,10,15),camLook=new THREE.Vector3(0,1,0);cam.position.copy(camPos);
+function homeView(){const m=innerWidth<innerHeight;camPos.set(0,m?16:10.5,m?20:15);camLook.set(0,1,m?1:0)}homeView();
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o));
+const add=(g,m,x,y,z,p=scene)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o};
+scene.add(new THREE.HemisphereLight(0xffd9a0,0x2a1608,.7));
+const woodT=ctex(256,256,(g,w,h)=>{for(let i=0;i<8;i++){g.fillStyle=`hsl(26,${42+Math.random()*10}%,${22+Math.random()*9}%)`;g.fillRect(0,i*32,w,32);g.fillStyle='#0005';g.fillRect(0,i*32,w,2);g.fillStyle='#0002';g.fillRect(Math.random()*w,i*32,2,32)}},7,5);
+const wallT=ctex(256,256,(g,w,h)=>{g.fillStyle='#9a6845';g.fillRect(0,0,w,h);g.fillStyle='#00000020';for(let i=0;i<w;i+=32)g.fillRect(i,0,3,h);g.fillStyle='#ffffff10';for(let i=16;i<w;i+=32)g.fillRect(i,0,1,h)},8,2);
+const floor=add(new THREE.PlaneGeometry(26,18),new THREE.MeshStandardMaterial({map:woodT,roughness:.65}),0,0,1);floor.rotation.x=-Math.PI/2;
+const rugT=ctex(256,128,(g,w,h)=>{g.fillStyle='#7a1f1a';g.fillRect(0,0,w,h);g.strokeStyle='#e8b04a';g.lineWidth=4;g.strokeRect(6,6,w-12,h-12);g.strokeStyle='#1c3a5c';g.lineWidth=3;g.strokeRect(14,14,w-28,h-28);for(let i=0;i<5;i++){const x=30+i*48;g.fillStyle='#1c3a5c';g.beginPath();g.moveTo(x,64);g.lineTo(x+20,40);g.lineTo(x+40,64);g.lineTo(x+20,88);g.fill();g.fillStyle='#e8b04a';g.beginPath();g.arc(x+20,64,6,0,7);g.fill()}});
+const rug=add(new THREE.PlaneGeometry(22,11),new THREE.MeshStandardMaterial({map:rugT,roughness:1}),0,.02,.4);rug.rotation.x=-Math.PI/2;
+{const sun=new THREE.DirectionalLight(0xffc680,.5);sun.position.set(-6,12,8);scene.add(sun)}
+add(new THREE.BoxGeometry(26,8,.3),new THREE.MeshStandardMaterial({map:wallT,roughness:.9}),0,4,-8);add(new THREE.BoxGeometry(26,2,.4),M(0x4a2a14),0,1,-7.9);add(new THREE.BoxGeometry(.3,8,18),M(0x7a4d30),-13,4,1);add(new THREE.BoxGeometry(.3,8,18),M(0x7a4d30),13,4,1);
+add(new THREE.BoxGeometry(26,.6,.5),M(0x2e1a0c),0,.3,-7.8);
+[[-13,-3.5],[-13,5],[13,-3.5],[13,5]].forEach(([x,z])=>{const s=x<0?1:-1;add(new THREE.BoxGeometry(.2,3.4,3.2),M(0x2e1a0c),x+s*.1,4.4,z);add(new THREE.PlaneGeometry(2.8,3),new THREE.MeshBasicMaterial({color:0xffb860}),x+s*.22,4.4,z).rotation.y=s*Math.PI/2;add(new THREE.BoxGeometry(.25,3.2,.12),M(0x2e1a0c),x+s*.25,4.4,z)});
+[[-5,5.5],[5.5,5.2]].forEach(([x,y],i)=>{add(new THREE.BoxGeometry(2,2.6,.15),M(0xc9a24a,{metalness:.6,roughness:.4}),x-(i?0:0),y,-7.75);const p=add(new THREE.PlaneGeometry(1.7,2.3),new THREE.MeshBasicMaterial({map:ctex(64,90,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,i?'#3a5a7a':'#8a4a2a');gr.addColorStop(1,'#1a1a2a');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='#e8d6a8';g.beginPath();g.arc(w/2,h*.4,12,0,7);g.fill();g.fillRect(w/2-16,h*.55,32,40)})}),x,y,-7.66)});
+add(new THREE.BoxGeometry(5,.15,.8),M(0x3a2212),7.5,3.2,-7.5);for(let i=0;i<8;i++)add(new THREE.CylinderGeometry(.1,.07,.2,10),M(0xc0523a,{transparent:true,opacity:.85}),5.6+i*.5,3.4,-7.5);
+add(new THREE.CylinderGeometry(.9,.9,.12,24),M(0xf2e6c8),-9.5,6,-7.7).rotation.x=Math.PI/2;add(new THREE.BoxGeometry(.06,.6,.05),M(0x111111),-9.5,6.2,-7.62);add(new THREE.BoxGeometry(.5,.06,.05),M(0x111111),-9.3,6,-7.62);
+/* TV */
+const tvg=new THREE.Group();tvg.position.set(0,5,-7.7);scene.add(tvg);
+add(new THREE.BoxGeometry(5.4,3.2,.4),M(0x111111),0,0,0,tvg);
+const cv=document.createElement('canvas');cv.width=512;cv.height=288;const cx=cv.getContext('2d'),tex=new THREE.CanvasTexture(cv);
+const scr=add(new THREE.PlaneGeometry(5,2.8),new THREE.MeshBasicMaterial({map:tex}),0,0,.21,tvg);
+let tvOn=false;function drawTV(t){cx.fillStyle='#0b0b12';cx.fillRect(0,0,512,288);if(tvOn){cx.fillStyle='#e8b04a';cx.font='bold 54px Georgia';cx.textAlign='center';cx.fillText('SIFIR BİR',256,150);cx.font='22px Georgia';cx.fillText('● CANLI',256,200)}else{for(let i=0;i<300;i++){cx.fillStyle=`rgba(255,255,255,${Math.random()*.25})`;cx.fillRect(Math.random()*512,Math.random()*288,3,2)}cx.fillStyle='#ccc8';cx.font='20px Georgia';cx.textAlign='center';cx.fillText('Yayın yok',256,150)}tex.needsUpdate=true}
+/* tezgah */
+add(new THREE.BoxGeometry(7,1.6,1.2),M(0x4a2a14),-8.5,.8,-6.3);add(new THREE.BoxGeometry(7.2,.15,1.4),M(0x2e1a0c),-8.5,1.65,-6.3);
+add(new THREE.CylinderGeometry(.35,.45,1.2,16),M(0xc9a24a,{metalness:.7,roughness:.3}),-10,2.3,-6.3);
+add(new THREE.SphereGeometry(.35,16,12),M(0xc9a24a,{metalness:.7,roughness:.3}),-10,3,-6.3);
+/* lambalar */
+[-8,-3,3,8].forEach(x=>{add(new THREE.CylinderGeometry(.02,.02,3),M(0x222222),x,6.5,0);add(new THREE.SphereGeometry(.28,12,10),new THREE.MeshBasicMaterial({color:0xffd27a}),x,5,0);const p=new THREE.PointLight(0xffb85c,.6,14);p.position.set(x,4.8,0);scene.add(p)});
+function label(n){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#e8b04a';g.beginPath();g.arc(32,32,30,0,7);g.fill();g.fillStyle='#2b1a10';g.font='bold 36px Georgia';g.textAlign='center';g.fillText(n,32,45);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(.7,.7,1);return s}
+function person(col){const g=new THREE.Group();add(new THREE.CylinderGeometry(.3,.36,.85,12),M(col),0,.85,0,g);add(new THREE.BoxGeometry(.14,.14,.7),M(col),.36,1.1,-.35,g);add(new THREE.BoxGeometry(.14,.14,.7),M(col),-.36,1.1,-.35,g);add(new THREE.SphereGeometry(.25,14,12),M(0xd9a679),0,1.5,0,g);add(new THREE.BoxGeometry(.22,.05,.05),M(0x2a1a10),0,1.43,-.22,g);add(new THREE.CylinderGeometry(.27,.29,.1,14),M(0x2a2a2a),0,1.7,0,g);add(new THREE.BoxGeometry(.4,.04,.22),M(0x2a2a2a),0,1.68,-.22,g);return g}
+const tables=[],occ=Array(10).fill(false);let me=-1;
+for(let i=0;i<10;i++){const g=new THREE.Group(),x=(i%5-2)*4.6,z=i<5?-2.5:3.2;g.position.set(x,0,z);scene.add(g);
+ const parts=[add(new THREE.CylinderGeometry(1,1,.1,24),M(0xa86f3a),0,1,0,g),add(new THREE.CylinderGeometry(.12,.3,1,10),M(0x3d2412),0,.5,0,g)];
+ for(let k=0;k<3;k++){const a=Math.PI/2+(k-1)*2.1;parts.push(add(new THREE.CylinderGeometry(.3,.3,.55,10),M(0x5a3a22),Math.cos(a)*1.5,.28,Math.sin(a)*1.5,g))}
+ const l=label(i+1);l.position.y=2;g.add(l);parts.forEach(p=>p.userData.i=i);
+ const npc=person(new THREE.Color().setHSL(Math.random(),.5,.4));npc.position.set(0,0,1.5);npc.visible=false;g.add(npc);
+ const cup=add(new THREE.CylinderGeometry(.1,.07,.14,10),M(0xf2e6c8),.2,1.12,.2,g);cup.visible=false;
+ const you=person(0xe8b04a);you.position.set(0,0,1.5);you.visible=false;g.add(you);
+ tables.push({g,npc,cup,you,x,z})}
+const steam=[];for(let i=0;i<4;i++){const s=add(new THREE.SphereGeometry(.05,6,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0}),0,0,0);s.visible=false;steam.push(s)}
+function refresh(){tables.forEach((t,i)=>{t.npc.visible=occ[i];t.you.visible=me===i;t.cup.visible=occ[i]||(me===i&&drinkT>0)})}
+function count(){return occ.filter(Boolean).length+(me>=0?1:0)}
+function tick(){const i=Math.floor(Math.random()*10);if(i===me)return;if(occ[i]){if(Math.random()<.6)occ[i]=false}else if(count()<9&&Math.random()<.7)occ[i]=true;if(count()>9){occ[i]=false}refresh()}
+tables.forEach(t=>{const s=add(new THREE.CircleGeometry(2.2,24),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.28}),t.x,.03,t.z);s.rotation.x=-Math.PI/2;add(new THREE.CylinderGeometry(.06,.05,.12,10),M(0xc0523a,{transparent:true,opacity:.85}),-.3,1.11,-.2,t.g);add(new THREE.CylinderGeometry(.14,.14,.02,12),M(0xf2e6c8),-.3,1.06,-.2,t.g)});
+for(let i=0;i<4;i++){const j=Math.floor(Math.random()*10);occ[j]=true}refresh();setInterval(tick,3500);
+/* ---------- giriş & seçim ---------- */
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let drinkT=0;
+renderer.domElement.addEventListener('pointerdown',e=>{if(me>=0)return;mv.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mv,cam);
+ const h=ray.intersectObjects(tables.flatMap(t=>t.g.children),false).find(o=>o.object.userData.i!==undefined);if(!h)return;const i=h.object.userData.i;
+ if(occ[i])return toast('Masa '+(i+1)+' dolu, başka masaya bak.');if(count()>=9)return toast('Kahvehane tıklım tıklım!');sit(i)});
+function sit(i){me=i;const t=tables[i];camPos.set(t.x,3.6,t.z+6);camLook.set(t.x,1,t.z);refresh();trayRefresh();toast('Masa '+(i+1)+"'e oturdun. Şimdi menüden sipariş verebilirsin");bar()}
+function stand(){me=-1;homeView();refresh();trayRefresh();$('#bar').style.display='none'}
+function bar(){const b=$('#bar');b.style.display='flex';b.innerHTML='<button id="b1">🃏 Okey Oyna</button><button id="b2">📺 Sıfır Bir İzle</button><button id="b5">🛎️ Sipariş Ver</button><button id="b3" class="alt">🍵 İç / Ye</button><button id="b4" class="alt">Kalk</button>';
+ $('#b1').onclick=startOkey;$('#b5').onclick=()=>{renderMenu();$('#menu').classList.add('on')};$('#b2').onclick=()=>{$('#tvov').classList.add('on');if(!tvOn)playPreset()};$('#b3').onclick=()=>{$('#bag').classList.add('on');renderBag()};$('#b4').onclick=stand}
+/* ---------- menü ---------- */
+const items=[['🍵','Çay',0],['☕','Türk Kahvesi',0],['🥛','Sahlep',0],['🍋','Limonata',0],['🥐','Simit',0],['🥪','Tost',0],['🍰','Sütlü Tatlı',0],['🫖','Demli Çay Semaveri',0]];
+const inv={};
+function renderMenu(){$('#mlist').innerHTML=items.map((it,i)=>`<div class="row"><span>${it[0]} ${it[1]} <small>(0 ₺, ikram değil, sonsuz para)</small></span><button data-i="${i}">Satın Al</button></div>`).join('');
+ $('#mlist').querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=items[b.dataset.i][1];inv[n]=(inv[n]||0)+1;trayRefresh();toast(n+' masana geldi! Üstüne bas: İç / Ye')})}
+function renderBag(){const k=Object.keys(inv).filter(x=>inv[x]>0);$('#blist').innerHTML=k.length?k.map(n=>{const it=items.find(x=>x[1]==n);return `<div class="row"><span>${it[0]} ${n} ×${inv[n]}</span><button data-n="${n}" ${me<0?'disabled':''}>${me<0?'Önce otur':(/Çay|Kahve|Sahlep|Limon/.test(n)?'İç':'Ye')}</button></div>`}).join(''):'<p>Çanta boş. Menüden bir şey al.</p>';
+ $('#blist').querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=b.dataset.n;inv[n]--;drinkT=5;refresh();trayRefresh();toast(n+' afiyetle tüketildi 😋');renderBag()})}
+$('#bMenu').onclick=()=>{if(me<0)return toast('Önce boş bir masaya otur, sonra sipariş verirsin!');renderMenu();$('#menu').classList.add('on')};$('#bBag').onclick=()=>{renderBag();$('#bag').classList.add('on')};
+$('#go').onclick=()=>{$('#intro').classList.remove('on')};
+/* ---------- TV ---------- */
+const q=['Sıfır Bir 1. Sezon','Sıfır Bir 2. Sezon','Sıfır Bir 3. Sezon','Sıfır Bir 4. Sezon','Sıfır Bir 5. Sezon','Sıfır Bir 6. Sezon','Sıfır Bir tüm bölümler'];
+$('#chips').innerHTML=q.map(s=>`<a class="chip" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(s)}">🔎 ${s}</a>`).join('');
+$('#play').onclick=()=>{const u=$('#yurl').value.trim();let m;let src='';
+ if(m=u.match(/[?&]list=([\w-]+)/)||u.match(/\/show\/VL([\w-]+)/)||u.match(/\/playlist\?list=([\w-]+)/))src='https://www.youtube.com/embed/videoseries?list='+m[1];
+ else if(m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/))src='https://www.youtube.com/embed/'+m[1]+'?autoplay=1';
+ if(!src)return toast('Geçerli bir YouTube linki yapıştır');$('#tvs').innerHTML=`<iframe src="${src}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;tvOn=true;
+ $('#tvs').insertAdjacentHTML('afterend',`<p id="yo"><a class="chip" target="_blank" rel="noopener" href="${u}">YouTube'da aç</a></p>`);setTimeout(()=>{const e=$('#yo');if(e&&e.nextSibling&&$('#tvs').nextElementSibling!==e)e.remove()},0)};
+const emo={};items.forEach(i=>emo[i[1]]=i[0]);const eT={};
+function emoTex(e){return eT[e]||(eT[e]=(()=>{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.font='72px serif';g.textAlign='center';g.fillText(e,48,72);return new THREE.CanvasTexture(c)})())}
+const tray=new THREE.Group();scene.add(tray);
+function trayRefresh(){tray.clear();if(me<0)return;const T=tables[me],k=Object.keys(inv).filter(n=>inv[n]>0);k.forEach((n,i)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:emoTex(emo[n])}));s.scale.set(.55,.55,1);s.position.set(T.x+.1+i*.5-(k.length-1)*.25,1.4,T.z+.2);tray.add(s)})}
+const YT='https://www.youtube.com/embed/videoseries?list=PLPy10AOW5YyM';
+function playSrc(src){$('#tvs').innerHTML=`<iframe src="${src}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;tvOn=true}
+function playPreset(){playSrc(YT)}
+$('#pre').onclick=playPreset;
+$('#fs').onclick=()=>{const e=$('#tvs');if(!tvOn)playPreset();const f=e.requestFullscreen||e.webkitRequestFullscreen;if(f)f.call(e).catch(()=>e.classList.toggle('fs'));else e.classList.toggle('fs')};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#tvs').classList.remove('fs')});
+/* ---------- OKEY ---------- */
+const COL=['#c0392b','#111','#1f5fbf','#d68910'],NM=['Sen (1. oyuncu)','2. oyuncu','3. oyuncu','4. oyuncu'];let G=null;
+function startOkey(){const d=[];for(let k=0;k<2;k++)for(let c=0;c<4;c++)for(let n=1;n<=13;n++)d.push({c,n,f:0});d.push({c:0,n:0,f:1},{c:0,n:0,f:1});
+ for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+ let ind;do{ind=d.pop();if(ind.f){d.unshift(ind)}}while(ind.f);const ok={c:ind.c,n:ind.n%13+1};
+ d.forEach(t=>{if(t.f){t.c=ok.c;t.n=ok.n}});
+ G={deck:d,ind,ok,hands:[0,1,2,3].map(i=>d.splice(0,i?14:15)),disc:[[],[],[],[]],turn:0,ph:'discard',sel:-1,over:false};
+ $('#okey').classList.add('on');handoff()}
+const isW=t=>!t.f&&t.c===G.ok.c&&t.n===G.ok.n;
+function tileH(t,i){return `<div class="t ${G.sel===i?'sel':''}" data-i="${i}" style="color:${COL[t.c]}">${isW(t)?'★':t.f?'✦':t.n}<small>${isW(t)?'OKEY':''}</small></div>`}
+function handoff(){$('#okTop').innerHTML=`<h3 style="color:var(--gold);margin:0">Okey 🃏</h3><small>Gösterge: <b style="color:${COL[G.ind.c]};background:#f4ead2;padding:0 5px;border-radius:4px">${G.ind.n}</b> → Okey: <b style="color:${COL[G.ok.c]};background:#f4ead2;padding:0 5px;border-radius:4px">${G.ok.n}</b></small>`;
+ $('#okBody').innerHTML=`<p style="font-size:20px">📱 Telefonu <b>${NM[G.turn]}</b>'e ver</p><p><small>Diğerleri bakmasın!</small></p><button id="hr">Hazırım, elimi göster</button> <button class="alt" id="ex">Oyundan çık</button>`;
+ $('#hr').onclick=show;$('#ex').onclick=()=>$('#okey').classList.remove('on')}
+function show(){const h=G.hands[G.turn],pv=G.disc[(G.turn+3)%4].slice(-1)[0];
+ let s=`<p><b>${NM[G.turn]}</b> · Desteden kalan: ${G.deck.length}</p><div>`;
+ if(G.ph==='draw')s+=`<button id="d1">Desteden çek</button> <button id="d2" ${pv?'':'disabled'}>Soldakinin attığını al ${pv?`(${isW(pv)?'★':pv.n})`:''}</button>`;
+ else s+=`<small>Bir taş seç ve at. Bitiriyorsan kazandıracak taşı at.</small>`;
+ s+=`</div><div id="hand">${h.map(tileH).join('')}</div><button id="so">Sırala</button> <button id="at" ${G.sel<0||G.ph!=='discard'?'disabled':''}>Seçileni At</button>`;
+ $('#okBody').innerHTML=s;
+ $('#hand').querySelectorAll('.t').forEach(e=>e.onclick=()=>{G.sel=G.sel==+e.dataset.i?-1:+e.dataset.i;show()});
+ $('#so').onclick=()=>{h.sort((a,b)=>a.c-b.c||a.n-b.n);G.sel=-1;show()};
+ if(G.ph==='draw'){$('#d1').onclick=()=>{if(!G.deck.length)return draw0();h.push(G.deck.pop());G.ph='discard';show()};$('#d2').onclick=()=>{h.push(G.disc[(G.turn+3)%4].pop());G.ph='discard';show()}}
+ else $('#at').onclick=discard}
+function draw0(){$('#okBody').innerHTML='<h3>Deste bitti, oyun berabere.</h3><button onclick="startOkey()">Yeni el</button>'}
+function discard(){const h=G.hands[G.turn],t=h.splice(G.sel,1)[0];G.sel=-1;
+ if(win(h)){$('#okBody').innerHTML=`<h2 style="color:var(--gold)">🎉 ${NM[G.turn]} bitirdi!</h2><div id="hand">${h.map(tileH).join('')}</div><button id="nw">Yeni el</button> <button class="alt" id="ex">Kapat</button>`;$('#nw').onclick=startOkey;$('#ex').onclick=()=>$('#okey').classList.remove('on');return}
+ G.disc[G.turn].push(t);G.turn=(G.turn+1)%4;G.ph='draw';handoff()}
+function win(h){const w=h.filter(isW).length,cnt=[...Array(4)].map(()=>Array(15).fill(0));h.filter(t=>!isW(t)).forEach(t=>cnt[t.c][t.n]++);return h.length===14&&solve(cnt,w)}
+function solve(c,w){let fc=-1,fn=0;outer:for(let a=0;a<4;a++)for(let n=1;n<=13;n++)if(c[a][n]){fc=a;fn=n;break outer}
+ if(fc<0)return w===0||w>=3;
+ c[fc][fn]--;
+ // seri
+ for(let len=3;len<=13-fn+1;len++){let used=[],need=0,ok=true;for(let n=fn+1;n<fn+len;n++){if(c[fc][n]>0){c[fc][n]--;used.push(n)}else need++}
+  if(need<=w&&solve(c,w-need)){used.forEach(n=>c[fc][n]++);c[fc][fn]++;return true}used.forEach(n=>c[fc][n]++)}
+ // takım
+ const oth=[0,1,2,3].filter(x=>x!==fc);
+ for(let m=1;m<8;m++){const sel=oth.filter((_,k)=>m>>k&1);if(sel.length<2)continue;const have=sel.filter(x=>c[x][fn]>0);
+  for(const x of have)c[x][fn]--;const need=sel.length-have.length;
+  const r=need<=w&&solve(c,w-need);for(const x of have)c[x][fn]++;if(r){c[fc][fn]++;return true}}
+ // elde 2 okey ile: 3'lü takım sadece okeylerle
+ const r=w>=2&&solve(c,w-2);c[fc][fn]++;return r}
+/* ---------- döngü ---------- */
+const clock=new THREE.Clock();
+(function loop(){requestAnimationFrame(loop);const dt=clock.getDelta(),t=clock.elapsedTime;
+ cam.position.lerp(camPos,.06);const lk=loop.l||(loop.l=camLook.clone());lk.lerp(camLook,.06);cam.lookAt(lk);
+ if(Math.floor(t*6)%2===0&&loop.f!==Math.floor(t*6)){loop.f=Math.floor(t*6);drawTV(t)}
+ if(drinkT>0){drinkT-=dt;if(drinkT<=0)refresh()}
+ steam.forEach((s,i)=>{if(me>=0&&drinkT>0){const T=tables[me];s.visible=true;const p=((t*.5+i/4)%1);s.position.set(T.x+.2+Math.sin(t*3+i)*.04,1.25+p*.6,T.z+.2);s.material.opacity=.5*(1-p)}else s.visible=false});
+ tables.forEach((tb,i)=>{if(occ[i]||me===i){tb.g.children.forEach(c=>{})}});
+ renderer.render(scene,cam)})();
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(me<0)homeView()});
+</script></body></html>
