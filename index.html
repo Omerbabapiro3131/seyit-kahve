@@ -39,6 +39,7 @@ button{box-shadow:0 3px 0 #9a6c1e;transition:transform .1s}button:active{transfo
 <div class="ov" id="bag"><div class="box"><h3 style="margin-top:0;color:var(--gold)">Çanta</h3><div id="blist"></div><p><button class="alt" data-close>Kapat</button></p></div></div>
 <div class="ov" id="tvov"><div class="box" style="max-width:760px"><h3 style="margin-top:0;color:var(--gold)">📺 Kahvehane Televizyonu</h3>
 <div class="tv" id="tvs"><span style="opacity:.6">Kanal seç ya da YouTube linki yapıştır</span></div>
+<div style="display:flex;gap:6px;align-items:center;margin:10px 0 4px"><button class="alt" id="epP">◀</button><select id="epn" style="flex:1;padding:9px;border-radius:8px;border:1px solid var(--gold);background:#1a0f08;color:var(--ink);font:inherit"></select><button class="alt" id="epN">▶</button><button id="epG">Bölümü Aç</button></div>
 <p style="margin:10px 0 4px">YouTube linki (video veya oynatma listesi):</p><input id="yurl" placeholder="https://www.youtube.com/watch?v=...">
 <p><button id="play">Televizyonda Oynat</button> <button id="fs">⛶ Tam Ekran</button> <button id="pre" class="alt">▶ Sıfır Bir Listesi</button> <button class="alt" data-close>Kapat</button></p><p><a class="chip" target="_blank" rel="noopener" href="https://www.youtube.com/show/VLPLPy10AOW5YyM?sbp=KgtTMGMwb0hxMnhDUUAB">YouTube'da aç (Sıfır Bir)</a></p>
 <p style="font-size:13px;opacity:.85;margin:4px 0">Sıfır Bir bölümlerini ara, linki yukarı yapıştır:</p><div id="chips"></div>
@@ -139,6 +140,9 @@ function playPreset(){playSrc(YT)}
 $('#pre').onclick=playPreset;
 $('#fs').onclick=()=>{const e=$('#tvs');if(!tvOn)playPreset();const f=e.requestFullscreen||e.webkitRequestFullscreen;if(f)f.call(e).catch(()=>e.classList.toggle('fs'));else e.classList.toggle('fs')};
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#tvs').classList.remove('fs')});
+let ep=1;const sel=$('#epn');for(let i=1;i<=100;i++)sel.add(new Option(i+'. Bölüm',i));
+function goEp(n){ep=Math.max(1,Math.min(100,n));sel.value=ep;playSrc(YT+'&index='+(ep-1)+'&autoplay=1')}
+$('#epG').onclick=()=>goEp(+sel.value);$('#epP').onclick=()=>goEp(ep-1);$('#epN').onclick=()=>goEp(ep+1);sel.onchange=()=>goEp(+sel.value);
 /* ---------- OKEY ---------- */
 const COL=['#c0392b','#111','#1f5fbf','#d68910'],NM=['Sen (1. oyuncu)','2. oyuncu','3. oyuncu','4. oyuncu'];let G=null;
 function startOkey(){const d=[];for(let k=0;k<2;k++)for(let c=0;c<4;c++)for(let n=1;n<=13;n++)d.push({c,n,f:0});d.push({c:0,n:0,f:1},{c:0,n:0,f:1});
